@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Callback</title>
+</head>
+<body>
+  <h1>Access Token</h1>
+  <pre id="token"></pre>
+
+  <script>
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    const token = params.get("access_token");
+
+    document.getElementById("token").textContent = token
+      ? token
+      : "No access_token received";
+  </script>
+</body>
+</html>

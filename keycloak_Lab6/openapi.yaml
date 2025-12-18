@@ -1,0 +1,129 @@
+openapi: 3.0.0
+info:
+  title: OAuth 2.0 Keycloak Lab API
+  description: Документація OAuth 2.0 потоків для лабораторної роботи №4
+  version: 1.0.0
+  contact:
+    name: Getalo
+    email: getalo@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: Keycloak Development Server
+
+tags:
+  - name: OAuth 2.0
+    description: OAuth 2.0 потоки авторизації
+
+paths:
+  /realms/Getalo/protocol/openid-connect/auth:
+    get:
+      tags: [OAuth 2.0]
+      summary: Authorization Code Flow - Authorization Endpoint
+      description: Перший крок Authorization Code Flow
+      parameters:
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+          example: public-client
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+          example: http://localhost/callback
+        - name: response_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [code]
+          example: code
+        - name: scope
+          in: query
+          schema:
+            type: string
+          example: openid profile email
+        - name: state
+          in: query
+          schema:
+            type: string
+          example: random_state_string
+      responses:
+        '302':
+          description: Redirect to login page
+
+  /realms/Getalo/protocol/openid-connect/token:
+    post:
+      tags: [OAuth 2.0]
+      summary: Token Endpoint для всіх потоків
+      description: Отримання access token для різних потоків
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                grant_type:
+                  type: string
+                  enum: [authorization_code, password, client_credentials, refresh_token]
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+                code:
+                  type: string
+                redirect_uri:
+                  type: string
+                username:
+                  type: string
+                password:
+                  type: string
+                refresh_token:
+                  type: string
+              required:
+                - grant_type
+      responses:
+        '200':
+          description: Успішне отримання токену
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  expires_in:
+                    type: integer
+                  refresh_token:
+                    type: string
+                  token_type:
+                    type: string
+                    example: Bearer
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8080/realms/Getalo/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8080/realms/Getalo/protocol/openid-connect/token
+          scopes:
+            openid: OpenID Connect
+            profile: Профіль користувача
+            email: Email адреса
+        password:
+          tokenUrl: http://localhost:8080/realms/Getalo/protocol/openid-connect/token
+          scopes:
+            openid: OpenID Connect
+        clientCredentials:
+          tokenUrl: http://localhost:8080/realms/Getalo/protocol/openid-connect/token
+          scopes:
+            openid: OpenID Connect
+
+security:
+  - oauth2: []
